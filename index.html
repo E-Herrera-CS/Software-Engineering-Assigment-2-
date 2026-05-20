@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student Task Tracker</title>
+
+  <style>
+    /* 
+      Global page styling.
+      Sets the default font, spacing around the page, and background color.
+    */
+    body {
+      font-family: Arial, sans-serif;
+      margin: 30px;
+      background-color: #f7f7f7;
+    }
+
+    /* 
+      Main application container.
+      Keeps the tracker centered and gives it a card-like appearance.
+    */
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+    }
+
+    /* 
+      Labels are displayed above each form field.
+      Bold text improves readability.
+    */
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    /* 
+      Shared styling for all form controls.
+      Width is set to 100% so inputs align neatly inside the container.
+    */
+    input, textarea, select, button {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      box-sizing: border-box;
+    }
+
+    /* 
+      Button-specific styling.
+      Cursor pointer indicates the button is clickable.
+    */
+    button {
+      margin-top: 15px;
+      cursor: pointer;
+    }
+
+    /* 
+      Individual task card styling.
+      Each task is displayed in its own bordered section.
+    */
+    .task {
+      border: 1px solid #ccc;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 6px;
+      background-color: #fafafa;
+    }
+
+    /* 
+      Error message styling.
+      Red text is used to make validation errors noticeable.
+    */
+    .error {
+      color: red;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Student Task Tracker</h1>
+
+  <!-- Input field for the task title -->
+  <label for="title">Task Title</label>
+  <input type="text" id="title" placeholder="Enter task title">
+
+  <!-- Text area for optional task details -->
+  <label for="description">Description</label>
+  <textarea id="description" placeholder="Enter task details"></textarea>
+
+  <!-- Date input used to store the task due date -->
+  <label for="dueDate">Due Date</label>
+  <input type="date" id="dueDate">
+
+  <!-- Dropdown menu used to select task priority -->
+  <label for="priority">Priority</label>
+  <select id="priority">
+    <option value="High">High</option>
+    <option value="Medium">Medium</option>
+    <option value="Low">Low</option>
+  </select>
+
+  <!-- Calls the addTask function when the user clicks the button -->
+  <button onclick="addTask()">Add Task</button>
+
+  <!-- Displays validation errors to the user -->
+  <p id="error" class="error"></p>
+
+  <h2>Task List</h2>
+
+  <!-- Container where task cards will be rendered dynamically -->
+  <div id="taskList"></div>
+</div>
+
+<script>
+  /*
+    Stores all task objects in memory.
+    Note: This array resets when the page reloads because localStorage is not being used.
+  */
+  let tasks = [];
+
+  /*
+    Adds a new task to the task list.
+
+    Steps:
+    1. Read values from the form.
+    2. Validate required fields.
+    3. Create a task object.
+    4. Add the task to the tasks array.
+    5. Re-render the task list.
+    6. Clear the form fields.
+  */
+  function addTask() {
+    // Get form values and remove extra whitespace from text fields
+    const title = document.getElementById("title").value.trim();
+    const description = document.getElementById("description").value.trim();
+    const dueDate = document.getElementById("dueDate").value;
+    const priority = document.getElementById("priority").value;
+
+    // Reference to the error message element
+    const error = document.getElementById("error");
+
+    /*
+      Validate required fields.
+      A task must have a title and due date before it can be added.
+    */
+    if (title === "" || dueDate === "") {
+      error.textContent = "Task title and due date are required.";
+      return;
+    }
+
+    // Clear any previous error message once validation passes
+    error.textContent = "";
+
+    /*
+      Create a task object.
+      Each task contains the user's input and a default status.
+    */
+    const task = {
+      title: title,
+      description: description,
+      dueDate: dueDate,
+      priority: priority,
+      status: "Incomplete"
+    };
+
+    // Add the new task object to the tasks array
+    tasks.push(task);
+
+    // Update the UI so the new task appears on the page
+    displayTasks();
+
+    // Reset the form fields after successfully adding a task
+    document.getElementById("title").value = "";
+    document.getElementById("description").value = "";
+    document.getElementById("dueDate").value = "";
+    document.getElementById("priority").value = "High";
+  }
+
+  /*
+    Renders all tasks on the page.
+
+    This function clears the current task list and rebuilds it from
+    the tasks array each time a new task is added.
+  */
+  function displayTasks() {
+    // Get the task list container from the page
+    const taskList = document.getElementById("taskList");
+
+    // Clear the existing list to prevent duplicate task entries
+    taskList.innerHTML = "";
+
+    /*
+      Loop through each task in the tasks array and create
+      a new HTML element for each one.
+    */
+    tasks.forEach(function(task) {
+      // Create a new div element to represent one task
+      const taskDiv = document.createElement("div");
+
+      // Apply the task CSS class for styling
+      taskDiv.className = "task";
+
+      /*
+        Insert task details into the task card.
+        Template literals make it easier to include object values in HTML.
+      */
+      taskDiv.innerHTML = `
+        <strong>${task.title}</strong><br>
+        Description: ${task.description}<br>
+        Due Date: ${task.dueDate}<br>
+        Priority: ${task.priority}<br>
+        Status: ${task.status}
+      `;
+
+      // Add the completed task card to the task list container
+      taskList.appendChild(taskDiv);
+    });
+  }
+</script>
+
+</body>
+</html>
